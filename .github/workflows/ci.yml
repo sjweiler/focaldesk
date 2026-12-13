@@ -263,7 +263,15 @@ jobs:
           # with_hybrid, so the RSA private-key operation described by the
           # advisory is unreachable. RustSec lists no patched rsa release;
           # remove this exception when IronRDP makes CredSSP optional.
-          cargo audit --file Cargo.lock \
+          # IronRDP 0.13 pulls picky 7.0.0-rc.25, which pins this exact
+          # dalek release. Its affected AVX-512 backend requires nightly
+          # and an explicit unstable_avx512 opt-in. Recheck on any upgrade.
+          dalek_args=()
+          if rustc --version | grep -Eq '^rustc [0-9]+\.[0-9]+\.[0-9]+ ' &&
+             [[ "$(cargo tree --color never --locked --depth 0 -e normal -p curve25519-dalek)" == "curve25519-dalek v5.0.0-rc.1" ]]; then
+            dalek_args=(--ignore RUSTSEC-2026-0620)
+          fi
+          cargo audit --file Cargo.lock "${dalek_args[@]}" \
             --ignore RUSTSEC-2026-0194 \
             --ignore RUSTSEC-2026-0195 \
             --ignore RUSTSEC-2023-0071
