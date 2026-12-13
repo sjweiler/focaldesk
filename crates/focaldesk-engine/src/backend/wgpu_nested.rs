@@ -2519,10 +2519,15 @@ fn collect_shm_surfaces(
                         return;
                     };
                     let target_nits = window_surfaces.iter().find_map(|surface| {
-                        surface.color_transform.auto_hdr.map(|params| params.target_nits)
+                        surface
+                            .color_transform
+                            .auto_hdr
+                            .map(|params| params.target_nits)
                     });
                     let sample = (output_state.hdr_kms_applied, target_nits);
-                    let decisions = states.data_map.get_or_insert(XwaylandAutoHdrDecisions::default);
+                    let decisions = states
+                        .data_map
+                        .get_or_insert(XwaylandAutoHdrDecisions::default);
                     let mut decisions = decisions.0.borrow_mut();
                     if decisions.insert(desktop.output_id, sample) != Some(sample) {
                         focaldesk_logging::flog(format!(

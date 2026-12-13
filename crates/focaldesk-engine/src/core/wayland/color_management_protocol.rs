@@ -774,10 +774,7 @@ fn sanitize_client_color_description(
     description: ColorDescription,
 ) -> ColorDescription {
     if description.transfer == CoreTransferFunction::St2084Pq {
-        flog_warn!(
-            "wp color: surface={:?} tagged PQ",
-            surface.id()
-        );
+        flog_warn!("wp color: surface={:?} tagged PQ", surface.id());
     }
     description
 }

@@ -1182,7 +1182,8 @@ mod tests {
         assert_eq!(pq10.transfer, TransferFunction::St2084Pq);
         assert_eq!(pq10.primaries, ColorPrimaries::Bt2020);
 
-        let unorm8 = sanitize_tagged_client_description(claimed, ClientBufferEncoding::Unorm8, true);
+        let unorm8 =
+            sanitize_tagged_client_description(claimed, ClientBufferEncoding::Unorm8, true);
         assert_eq!(unorm8.transfer, TransferFunction::St2084Pq);
         assert_eq!(unorm8.primaries, ColorPrimaries::Bt2020);
         assert!(!unorm8.is_windows_scrgb());
@@ -1191,7 +1192,8 @@ mod tests {
         let chrome = sanitize_tagged_client_description(p3_pq, ClientBufferEncoding::Unorm8, true);
         assert_eq!(chrome, ColorDescription::DISPLAY_P3_SRGB);
 
-        let p3_pq10 = sanitize_tagged_client_description(p3_pq, ClientBufferEncoding::Unorm10, true);
+        let p3_pq10 =
+            sanitize_tagged_client_description(p3_pq, ClientBufferEncoding::Unorm10, true);
         assert_eq!(p3_pq10, p3_pq);
 
         let p3_extended = ColorDescription::DISPLAY_P3_SRGB_HDR;
@@ -1202,7 +1204,8 @@ mod tests {
             sanitize_tagged_client_description(p3_extended, ClientBufferEncoding::Float16, true);
         assert_eq!(p3_extended_fp16, p3_extended);
 
-        let unknown = sanitize_tagged_client_description(claimed, ClientBufferEncoding::Unknown, true);
+        let unknown =
+            sanitize_tagged_client_description(claimed, ClientBufferEncoding::Unknown, true);
         assert_eq!(unknown, claimed);
 
         assert_eq!(

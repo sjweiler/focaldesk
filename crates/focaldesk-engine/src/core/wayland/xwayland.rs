@@ -30,9 +30,7 @@ pub(crate) struct XwaylandColorTrace {
 
 fn color_trace_enabled() -> bool {
     static ENABLED: OnceLock<bool> = OnceLock::new();
-    *ENABLED.get_or_init(|| {
-        std::env::var("FOCALDESK_XWAYLAND_COLOR_TRACE").as_deref() == Ok("1")
-    })
+    *ENABLED.get_or_init(|| std::env::var("FOCALDESK_XWAYLAND_COLOR_TRACE").as_deref() == Ok("1"))
 }
 
 fn constrained_window_geometry(
@@ -59,7 +57,9 @@ impl XWaylandShellHandler for DesktopState {
         if color_trace_enabled() {
             let xid = surface.window_id();
             with_states(&wl_surface, |states| {
-                states.data_map.insert_if_missing(|| XwaylandColorTrace { xid });
+                states
+                    .data_map
+                    .insert_if_missing(|| XwaylandColorTrace { xid });
             });
             focaldesk_logging::flog(format!(
                 "XWayland color trace association xid={xid:#x} root={:?} title={:?}",

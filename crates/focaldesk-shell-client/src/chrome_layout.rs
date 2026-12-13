@@ -37,10 +37,7 @@ pub fn chrome_host_drag_hit(layout: &ChromeLayout, lx: i32, ly: i32) -> bool {
             return false;
         }
     }
-    if layout.topbar.clock_well.contains((lx, ly)) {
-        return false;
-    }
-    true
+    !layout.topbar.clock_well.contains((lx, ly))
 }
 
 /// Index of the sidebar slot under output-local **logical** `(lx, ly)`, using each slot's outer module rect.
