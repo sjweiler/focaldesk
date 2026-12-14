@@ -17,6 +17,7 @@
   let testing = $state(false), speakerTesting = $state(false), speakerStarting = $state(false);
   let speakerEpoch = 0;
   let alive = true, polling = false, levelPolling = false, revision = 0;
+  let refreshRequested = false;
   let output = $derived(snapshot?.outputs.find(device => device.is_default));
   let input = $derived(snapshot?.inputs.find(device => device.is_default));
   let level = $derived(meterPercent(inputLevel?.active ? inputLevel.rms : 0));
@@ -42,17 +43,30 @@
     if (inputLevel?.active && (inputLevel.device_id !== nextInput?.id || nextInput?.muted)) void stopTest();
   }
   async function refresh(clear = false) {
-    if (polling || busy || editing) return;
+    if (busy || editing) return;
+    if (polling) {
+      // A background read may have started before the user requested a refresh.
+      if (clear) refreshRequested = true;
+      return;
+    }
     const token = revision; polling = true;
     try {
       const next = await getAudio();
       if (alive && token === revision && !busy && !editing) { accept(next); if (clear) error = ''; }
     } catch (cause) { if (alive && token === revision) { error = String(cause); message = ''; } }
-    finally { polling = false; if (alive) loading = false; }
+    finally {
+      polling = false;
+      if (alive) loading = false;
+      if (refreshRequested) {
+        refreshRequested = false;
+        if (alive) void refresh(true);
+      }
+    }
   }
   async function update(action: AudioAction) {
     if (busy) return;
     await stopSpeaker();
+    refreshRequested = false;
     revision++; busy = true; editing = false; error = ''; message = '';
     try {
       const next = await applyAudio(action);
